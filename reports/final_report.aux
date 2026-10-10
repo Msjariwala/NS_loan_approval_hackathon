@@ -1,0 +1,61 @@
+\relax 
+\@writefile{toc}{\contentsline {section}{\numberline {1}Executive Summary \& Strategic Context}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Business Context and Financial Dilemma}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Executive Benchmark Results}{2}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Executive Benchmark Summary across Models and Validation Splits}}{2}{}\protected@file@percent }
+\newlabel{tab:exec_metrics}{{1}{2}{}{table.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Phase 1: Data Preparation \& Engineering Pipeline}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Source Datasets and Scalable Ingestion}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Target Variable Construction and Leakage Elimination}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Left-Join Dynamics and Etiology of Unmatched Clients}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Mathematical Formulations of Engineered Features}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Treatment of the 365,243 Pensioner Anomaly}{3}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Formulation and Financial Risk Rationale for Engineered Features}}{4}{}\protected@file@percent }
+\newlabel{tab:features_math}{{2}{4}{}{table.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Phase 2: Exploratory Data Analysis \& Empirical Profiling}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Target Class Distribution \& Baseline Imbalance}{5}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Target Variable Distribution ($\text  {REFUSED}$): 1,036,781 Approvals vs. 290,678 Refusals.}}{5}{}\protected@file@percent }
+\newlabel{fig:target_dist}{{1}{5}{}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Numerical Risk Drivers \& Statistical Profiles}{5}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Statistical Summary Comparison by Target Class (from \texttt  {eda\_summary.csv})}}{5}{}\protected@file@percent }
+\newlabel{tab:eda_summary}{{3}{5}{}{table.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Distributional Disparities Across Target Classes for Key Risk Indicators.}}{6}{}\protected@file@percent }
+\newlabel{fig:num_dists}{{2}{6}{}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Categorical Segment Analysis}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Correlation Analysis}{6}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Refusal Rates Stratified by Core Categorical Lending Segments.}}{7}{}\protected@file@percent }
+\newlabel{fig:cat_analysis}{{3}{7}{}{figure.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Loan Refusal Rates Across Internal Yield Pricing Tiers.}}{7}{}\protected@file@percent }
+\newlabel{fig:yield_group}{{4}{7}{}{figure.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Correlation Matrix of Numerical and Engineered Risk Features against $\text  {REFUSED}$.}}{8}{}\protected@file@percent }
+\newlabel{fig:corr_heatmap}{{5}{8}{}{figure.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Chronological Trend Analysis \& Macroeconomic Concept Drift}{8}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Chronological Monthly Refusal Trend and Out-of-Time (OOT) Holdout Window.}}{8}{}\protected@file@percent }
+\newlabel{fig:time_trend}{{6}{8}{}{figure.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}The 5 Business-Relevant Actionable Insights}{9}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Phase 3: Machine Learning Modeling \& Validation}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Temporal Out-of-Time (OOT) Split Architecture}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Feature Preprocessing Pipeline}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Candidate Algorithms \& Training Setup}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Detailed Model Performance Comparison}{11}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Comprehensive Model Evaluation Metrics (from \texttt  {output/model\_metrics.csv})}}{11}{}\protected@file@percent }
+\newlabel{tab:model_metrics_full}{{4}{11}{}{table.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Optimal Probability Threshold Selection}{11}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces ROC and Precision-Recall Curves on Validation vs. Out-of-Time Holdout Cohorts.}}{11}{}\protected@file@percent }
+\newlabel{fig:model_curves}{{7}{11}{}{figure.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Phase 4: Feature Importance \& Interpretability}{12}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Feature Importance Ranking}{12}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Top 20 Features Ranked by Relative Gain Importance (\%) from LightGBM.}}{12}{}\protected@file@percent }
+\newlabel{fig:feat_imp}{{8}{12}{}{figure.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Interpretation of Core Risk Mechanisms}{12}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Top 15 Most Predictive Features in the Refusal Model (from \texttt  {output/feature\_importance.csv})}}{13}{}\protected@file@percent }
+\newlabel{tab:top_features}{{5}{13}{}{table.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Production Deployment Roadmap \& Governance Blueprint}{14}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}3-Tier Automated Underwriting Triage Funnel}{14}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Continuous Drift Monitoring (Population Stability Index)}{14}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Regulatory Compliance \& Adverse Action Reason Codes}{14}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Technical Appendix \& Reproduction Guide}{15}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Repository Artifact Inventory}{15}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Pipeline Execution Commands}{15}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Inference Snippet for Live Batch Scoring}{16}{}\protected@file@percent }
+\gdef \@abspage@last{17}

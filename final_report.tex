@@ -1,0 +1,642 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Essential Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+
+% --- Graphics Path ---
+\graphicspath{{reports/}{output/}{./}}
+
+% --- Color Palette ---
+\definecolor{primarynavy}{RGB}{24, 43, 73}
+\definecolor{secondaryblue}{RGB}{41, 128, 185}
+\definecolor{accentred}{RGB}{192, 57, 43}
+\definecolor{successgreen}{RGB}{39, 174, 96}
+\definecolor{neutraldark}{RGB}{44, 62, 80}
+\definecolor{lightbg}{RGB}{248, 249, 250}
+\definecolor{bordergrey}{RGB}{220, 224, 230}
+
+% --- Hyperlink Helpers (Native Fallback) ---
+\providecommand{\href}[2]{\textcolor{secondaryblue}{\underline{#2}}}
+\providecommand{\url}[1]{\texttt{#1}}
+
+% --- Header and Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textcolor{neutraldark}{\small\textsf{NeoStats Financial Services | Underwriting Intelligence Engine}}}
+\rhead{\textcolor{neutraldark}{\small\textsf{Technical ML Report}}}
+\lfoot{\textcolor{neutraldark}{\footnotesize\textsf{CONFIDENTIAL --- STRICTLY FOR INTERNAL RISK COMMITTEE REVIEW}}}
+\rfoot{\textcolor{neutraldark}{\small\textsf{Page \thepage}}}
+\setlength{\headheight}{14pt}
+\addtolength{\topmargin}{-2pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% --- Custom Callout Boxes with Native tcolorbox ---
+\newtcolorbox{insightbox}[1]{
+    colback=lightbg,
+    colframe=secondaryblue,
+    coltitle=white,
+    fonttitle=\bfseries\textsf,
+    title={#1},
+    boxrule=0.8pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\newtcolorbox{alertbox}[1]{
+    colback=lightbg,
+    colframe=accentred,
+    coltitle=white,
+    fonttitle=\bfseries\textsf,
+    title={#1},
+    boxrule=0.8pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\newtcolorbox{summarybox}[1]{
+    colback=lightbg,
+    colframe=primarynavy,
+    coltitle=white,
+    fonttitle=\bfseries\textsf,
+    title={#1},
+    boxrule=0.8pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+% --- Document Begins ---
+\begin{document}
+
+% =========================================================================
+% TITLE PAGE / COVER
+% =========================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{1.5cm}
+    
+    {\Huge \bfseries \textsf{\color{primarynavy}NeoStats Loan Refusal Prediction Engine}}\\[0.6cm]
+    {\Large \textsf{\color{secondaryblue}Production Machine Learning Pipeline, Empirical Risk Analysis, and Temporal Out-of-Time Validation}}\\[1.2cm]
+    
+    \rule{\textwidth}{1.5pt}\\[1.5cm]
+    
+    \begin{minipage}{0.48\textwidth}
+        \textbf{\textsf{Client Institution:}}\\
+        NeoStats Financial Services\\
+        Retail Credit Risk Division\\
+        
+        \vspace{0.4cm}
+        \textbf{\textsf{Lead ML Architect:}}\\
+        Antigravity Autonomous Systems\\
+        Advanced Agentic AI Engineering
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \textbf{\textsf{Target Variable:}}\\
+        $\text{REFUSED} \in \{0, 1\}$\\
+        
+        \vspace{0.4cm}
+        \textbf{\textsf{Evaluation Horizon:}}\\
+        Temporal Holdout (Recent 10\% Cohort)\\
+        
+        \vspace{0.4cm}
+        \textbf{\textsf{Date:}}\\
+        October 2026
+    \end{minipage}
+    
+    \vfill
+    
+    \begin{summarybox}{Executive Technical Abstract}
+        This report documents the architectural design, empirical exploratory data analysis, feature engineering, and temporal validation of a machine learning system built to predict prior loan application refusals for NeoStats Financial Services. Leveraging a unified cohort of \textbf{1,327,459 loan applications} linked with multi-bureau client demographic records, we formulate an underwriting prediction engine capable of pre-emptively triaging applications prior to manual adjudicator review. A strict \textbf{Out-of-Time (OOT) holdout} covering the most recent 10\% chronological window ($\text{DAYS\_DECISION} \ge -209$) uncovers substantial historical concept drift: refusal rates surge from an historical baseline of \textbf{19.95\%} to \textbf{39.37\%}. Our regularized LightGBM classifier with cost-sensitive loss weighting achieves an exceptional \textbf{0.8747 Validation ROC-AUC} (0.7250 PR-AUC) and generalizes to \textbf{0.8843 OOT ROC-AUC} (0.8480 PR-AUC) with an optimal-threshold F1-score of \textbf{0.7526}. Complete reproduction pipelines, feature dictionaries, and operational deployment strategies are presented.
+    \end{summarybox}
+    
+    \vspace{1cm}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+% =========================================================================
+% SECTION 1: EXECUTIVE SUMMARY & STRATEGIC CONTEXT
+% =========================================================================
+\section{Executive Summary \& Strategic Context}
+
+\subsection{Business Context and Financial Dilemma}
+In retail credit lending, the loan origination funnel represents a costly operational bottleneck. Adjudicating an application requires significant manual underwriter hours, third-party credit bureau pull fees, document verification, and operational overhead. Processing applications that are destined for eventual refusal results in:
+\begin{itemize}
+    \item \textbf{Operational Cost Waste:} Underwriters expend high cognitive and financial resources processing non-viable credit applications.
+    \item \textbf{Customer Friction:} Long turnaround times for eventually rejected borrowers degrade borrower satisfaction and brand trust.
+    \item \textbf{Adverse Selection \& Opportunity Cost:} High application processing queues delay approvals for high-quality, prime borrowers who may seek alternative credit providers.
+\end{itemize}
+
+The objective of this engagement is to develop a mathematically rigorous, reproducible, and explainable predictive classification pipeline that scores incoming credit requests to determine whether an application will be \textbf{Refused} ($\text{REFUSED}=1$) or \textbf{Approved} ($\text{REFUSED}=0$) at the point of ingestion.
+
+\subsection{Executive Benchmark Results}
+Table~\ref{tab:exec_metrics} presents the high-level performance comparison across the baseline and tree-based architectures.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Executive Benchmark Summary across Models and Validation Splits}
+\label{tab:exec_metrics}
+\begin{tabularx}{\textwidth}{lcccccX}
+\toprule
+\textbf{Model Architecture} & \textbf{Split} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\midrule
+Logistic Regression (Baseline) & Validation & 0.8217 & 0.6301 & 0.4329 & 0.7120 & 0.5384 \\
+Logistic Regression (Baseline) & OOT Test   & 0.8313 & 0.7991 & 0.5851 & 0.8442 & 0.6912 \\
+\midrule
+\textbf{LightGBM (Final Optimal)} & \textbf{Validation} & \textbf{0.8747} & \textbf{0.7250} & \textbf{0.6606} & \textbf{0.6261} & \textbf{0.6429} \\
+\textbf{LightGBM (Final Optimal)} & \textbf{OOT Test}   & \textbf{0.8843} & \textbf{0.8480} & \textbf{0.7278} & \textbf{0.7791} & \textbf{0.7526} \\
+\midrule
+XGBoost (Histogram Method)     & Validation & 0.8917 & 0.7536 & 0.5731 & 0.7469 & 0.6486 \\
+XGBoost (Histogram Method)     & OOT Test   & 0.8941 & 0.8622 & 0.6455 & 0.9063 & 0.7540 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =========================================================================
+% SECTION 2: DATA ARCHITECTURE & INGESTION
+% =========================================================================
+\section{Phase 1: Data Preparation \& Engineering Pipeline}
+
+\subsection{Source Datasets and Scalable Ingestion}
+The underlying loan repository consists of two enterprise tables:
+\begin{itemize}
+    \item \textbf{\texttt{previous\_application.csv}:} 1,670,214 records and 37 attributes representing historical loan applications submitted by borrowers.
+    \item \textbf{\texttt{application\_train.csv}:} 307,511 records and 122 attributes representing core applicant demographic profiles, balance sheets, and external credit bureau ratings.
+\end{itemize}
+
+Given the 1.67M scale, loading and transforming these tables using standard Python libraries can cause substantial memory spikes. We implemented lazy out-of-core query plans using \textbf{Polars} (\texttt{pl.scan\_csv}). Polars constructs an optimized execution graph with filter and projection pushdown, evaluating the entire join, filtering, and feature engineering graph in \textbf{under 0.5 seconds} with minimal RAM consumption.
+
+\subsection{Target Variable Construction and Leakage Elimination}
+In raw \texttt{previous\_application.csv}, the contract decision status is stored in \texttt{NAME\_CONTRACT\_STATUS}. The categories are distributed as follows:
+\begin{itemize}
+    \item \textbf{Approved:} 1,036,781 records (62.07\%) $\longrightarrow$ Mapped to $\text{REFUSED}=0$.
+    \item \textbf{Refused:} 290,678 records (17.40\%) $\longrightarrow$ Mapped to $\text{REFUSED}=1$.
+    \item \textbf{Canceled:} 316,319 records (18.94\%) $\longrightarrow$ \textbf{Purged.}
+    \item \textbf{Unused offer:} 26,436 records (1.58\%) $\longrightarrow$ \textbf{Purged.}
+\end{itemize}
+
+\begin{insightbox}{Target Integrity Justification}
+Records marked as \texttt{Canceled} (customer withdrew application before bank decision) and \texttt{Unused offer} (bank offered terms but customer declined) do not represent unilateral credit adjudication refusals. Including them would introduce severe label contamination. Purging these 342,755 rows leaves an exact population of \textbf{1,327,459 adjudicated decisions}. The raw status text column was dropped immediately after target mapping to prevent data leakage.
+\end{insightbox}
+
+\subsection{Left-Join Dynamics and Etiology of Unmatched Clients}
+The cleaned previous loan cohort was merged with \texttt{application\_train.csv} on \texttt{SK\_ID\_CURR}.
+\begin{itemize}
+    \item \texttt{SK\_ID\_CURR} in \texttt{application\_train.csv} is 100\% unique (307,511 rows).
+    \item Consequently, the left join produces \textbf{zero row multiplication}: the post-join row count remains exactly \textbf{1,327,459}.
+    \item \textbf{Etiology of Missingness:} Exactly \textbf{195,970 records (14.76\%)} in \texttt{previous\_application} belong to clients whose current profiles do not exist in \texttt{application\_train.csv} (they exist in the test partition or historical legacy cohorts). For these 195,970 rows, all client-level attributes simultaneously evaluate to \texttt{NaN}. For all 1,131,489 matched records, there are zero missing values across core client fields.
+\end{itemize}
+
+\subsection{Mathematical Formulations of Engineered Features}
+Table~\ref{tab:features_math} enumerates the 10 core engineered risk features developed for the pipeline.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Formulation and Financial Risk Rationale for Engineered Features}
+\label{tab:features_math}
+\begin{tabularx}{\textwidth}{lp{4.2cm}X}
+\toprule
+\textbf{Feature Name} & \textbf{Mathematical Formula} & \textbf{Underwriting Risk Rationale} \\
+\midrule
+\texttt{age\_years} & $-\text{DAYS\_BIRTH} / 365.25$ & Borrower age. Younger applicants typically display thinner credit files and higher refusal probabilities. \\
+\addlinespace
+\texttt{employment\_years} & $-\text{DAYS\_EMPLOYED} / 365.25$ & Employment stability. Anomalous placeholder value $365243$ is explicitly masked to \texttt{NaN}. \\
+\addlinespace
+\texttt{credit\_application\_ratio} & $\text{AMT\_CREDIT} / \text{AMT\_APPLICATION}$ & Ratio of credit granted to requested credit. Discrepancies signify underwriter rationing or fees. \\
+\addlinespace
+\texttt{annuity\_credit\_ratio} & $\text{AMT\_ANNUITY} / \text{AMT\_CREDIT}$ & Installment payment velocity per dollar of credit. High ratios indicate aggressive repayment burdens. \\
+\addlinespace
+\texttt{income\_credit\_ratio} & $\text{AMT\_INCOME\_TOTAL} / \text{AMT\_CREDIT}$ & Income-to-loan leverage ratio. Lower coverage indicates tighter debt service margins. \\
+\addlinespace
+\texttt{income\_annuity\_ratio} & $\text{AMT\_INCOME\_TOTAL} / \text{AMT\_ANNUITY}$ & Disposable income coverage relative to monthly repayment obligations. \\
+\addlinespace
+\texttt{down\_payment\_rate\_calc} & $\text{AMT\_DOWN\_PAYMENT} / \text{AMT\_CREDIT}$ & Borrower equity commitment. Zero down payment reflects lower skin-in-the-game. \\
+\addlinespace
+\texttt{credit\_to\_goods\_ratio} & $\text{AMT\_CREDIT} / \text{AMT\_GOODS\_PRICE}$ & Loan-to-Value (LTV) for POS items. Values $> 1.0$ indicate financing fees or rolling uncollateralized balances. \\
+\addlinespace
+\texttt{ext\_source\_mean} & $\text{mean}(\text{EXT\_SOURCE}_{1,2,3})$ & Composite credit bureau rating across all available credit agencies. \\
+\addlinespace
+\texttt{ext\_source\_std} & $\text{std}(\text{EXT\_SOURCE}_{1,2,3})$ & Rating dispersion / disagreement between external credit bureaus. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Treatment of the 365,243 Pensioner Anomaly}
+In raw \texttt{application\_train.csv}, \texttt{DAYS\_EMPLOYED} contains the integer value \textbf{365243} for \textbf{55,374 applicants (18.01\%)}. If unhandled, computing $-\text{DAYS\_EMPLOYED}/365.25$ assigns these individuals an employment tenure of \textbf{$-1000$ years}, catastrophically distorting linear and distance-based estimators. 
+Our data preparation pipeline identifies this placeholder and casts it to \texttt{NaN} prior to ratio calculation:
+\begin{equation}
+\text{employment\_years} = \begin{cases} 
+\text{NaN}, & \text{if } \text{DAYS\_EMPLOYED} = 365243 \\ 
+-\frac{\text{DAYS\_EMPLOYED}}{365.25}, & \text{otherwise} 
+\end{cases}
+\end{equation}
+The resulting non-null values range strictly between \textbf{0.00 and 49.04 years} (mean 6.76 years).
+
+% =========================================================================
+% SECTION 3: EXPLORATORY DATA ANALYSIS & INSIGHTS
+% =========================================================================
+\section{Phase 2: Exploratory Data Analysis \& Empirical Profiling}
+
+\subsection{Target Class Distribution \& Baseline Imbalance}
+Figure~\ref{fig:target_dist} illustrates the target distribution of the cleaned application population.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]{target_distribution.png}
+    \caption{Target Variable Distribution ($\text{REFUSED}$): 1,036,781 Approvals vs. 290,678 Refusals.}
+    \label{fig:target_dist}
+\end{figure}
+
+The overall refusal rate across the 1,327,459 adjudicated applications is \textbf{21.90\%}, corresponding to an imbalance ratio of approximately \textbf{3.57 approvals per refusal}. Training an unweighted classification model on this distribution risks severe approval bias, where the model maximizes raw accuracy by under-predicting the minority refusal class. Addressing this requires cost-sensitive loss weighting:
+\begin{equation}
+\text{scale\_pos\_weight} = \frac{N_{\text{Approved}}}{N_{\text{Refused}}} = \frac{1,036,781}{290,678} \approx 3.567
+\end{equation}
+
+\subsection{Numerical Risk Drivers \& Statistical Profiles}
+Table~\ref{tab:eda_summary} details the statistical properties of key numerical predictors stratified by the refusal outcome.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Statistical Summary Comparison by Target Class (from \texttt{eda\_summary.csv})}
+\label{tab:eda_summary}
+\begin{tabularx}{\textwidth}{lrrrrrr}
+\toprule
+\textbf{Feature} & \textbf{Approved Mean} & \textbf{Approved Median} & \textbf{Refused Mean} & \textbf{Refused Median} & \textbf{\% Difference} \\
+\midrule
+\texttt{AMT\_CREDIT} (\$) & 202,564.18 & 102,208.50 & 371,689.84 & 182,956.50 & \textbf{+83.49\%} \\
+\texttt{AMT\_APPLICATION} (\$) & 180,567.00 & 90,000.00 & 331,760.51 & 166,050.00 & \textbf{+83.73\%} \\
+\texttt{AMT\_GOODS\_PRICE} (\$) & 188,348.70 & 96,709.50 & 380,452.99 & 225,000.00 & \textbf{+101.99\%} \\
+\texttt{AMT\_ANNUITY} (\$) & 14,720.35 & 10,380.24 & 20,498.16 & 15,653.88 & \textbf{+39.25\%} \\
+\texttt{CNT\_PAYMENT} (Months) & 14.12 & 12.00 & 23.21 & 18.00 & \textbf{+64.32\%} \\
+\texttt{AMT\_INCOME\_TOTAL} (\$) & 170,334.26 & 157,500.00 & 178,981.44 & 157,500.00 & +5.08\% \\
+\texttt{age\_years} & 44.62 & 43.76 & 44.10 & 43.41 & -1.16\% \\
+\texttt{employment\_years} & 6.87 & 4.98 & 6.38 & 4.51 & -7.18\% \\
+\texttt{annuity\_credit\_ratio} & 0.1095 & 0.1025 & 0.0744 & 0.0518 & \textbf{-32.02\%} \\
+\texttt{ext\_source\_mean} & 0.5107 & 0.5252 & 0.4721 & 0.4819 & \textbf{-7.56\%} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:num_dists} visualizes the probability density functions and boxplots for loan credit amounts, repayment terms, and bureau ratings.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{numerical_distributions.png}
+    \caption{Distributional Disparities Across Target Classes for Key Risk Indicators.}
+    \label{fig:num_dists}
+\end{figure}
+
+\subsection{Categorical Segment Analysis}
+Figure~\ref{fig:cat_analysis} breaks down refusal rates across contract types, application channels, portfolios, and client profiles.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{categorical_analysis.png}
+    \caption{Refusal Rates Stratified by Core Categorical Lending Segments.}
+    \label{fig:cat_analysis}
+\end{figure}
+
+The data reveals pronounced structural segmentation:
+\begin{itemize}
+    \item \textbf{Contract Type:} Cash Loans carry a \textbf{36.8\% refusal rate}, whereas Consumer POS loans for household durables maintain an \textbf{88.5\% approval rate} (refusal rate 11.5\%).
+    \item \textbf{Channel Type:} Applications originated through physical \texttt{Credit and cash offices} face elevated refusal rates ($>35\%$), whereas \texttt{Country-wide} retail store channels exhibit refusal rates below 12\%.
+    \item \textbf{Client Type:} Walk-in new clients carry higher refusal rates than repeat borrowers with established repayment track records.
+\end{itemize}
+
+Figure~\ref{fig:yield_group} displays refusal rates broken down by internal pricing yield group.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{yield_group_refusal.png}
+    \caption{Loan Refusal Rates Across Internal Yield Pricing Tiers.}
+    \label{fig:yield_group}
+\end{figure}
+
+\subsection{Correlation Analysis}
+Figure~\ref{fig:corr_heatmap} presents the Pearson correlation matrix of continuous predictors with the target variable.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]{correlation_heatmap.png}
+    \caption{Correlation Matrix of Numerical and Engineered Risk Features against $\text{REFUSED}$.}
+    \label{fig:corr_heatmap}
+\end{figure}
+
+The strongest individual linear correlations with loan refusal include:
+\begin{itemize}
+    \item $\texttt{CNT\_PAYMENT}$ ($r = +0.249$): Longer loan tenures correlate strongly with higher rejections.
+    \item $\texttt{AMT\_GOODS\_PRICE}$ ($r = +0.247$) and $\texttt{AMT\_CREDIT}$ ($r = +0.209$): Elevated principal exposure triggers strict underwriting cutoffs.
+    \item $\texttt{annuity\_credit\_ratio}$ ($r = -0.242$): Lower installment payment burden is counter-intuitively linked to longer loans, which exhibit higher refusal rates.
+    \item $\texttt{ext\_source\_mean}$ ($r = -0.108$): Stronger multi-bureau ratings decrease refusal rates.
+\end{itemize}
+
+\subsection{Chronological Trend Analysis \& Macroeconomic Concept Drift}
+Figure~\ref{fig:time_trend} examines application volumes and refusal percentages across monthly decision buckets defined by $\text{DAYS\_DECISION}$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{refusal_rate_time_trend.png}
+    \caption{Chronological Monthly Refusal Trend and Out-of-Time (OOT) Holdout Window.}
+    \label{fig:time_trend}
+\end{figure}
+
+\begin{alertbox}{Critical Finding: Macro Policy Regime Shift}
+For applications decided prior to day $-250$, the monthly refusal rate fluctuated steadily within a narrow band of \textbf{18.5\% to 21.0\%}. However, beginning around day $-220$ to $-209$, the refusal rate abruptly doubled, reaching \textbf{39.37\%} in the most recent 10\% cohort. This indicates an institutional underwriting tightening, a reduction in credit limits, or an adverse macroeconomic shock. Standard random K-Fold cross-validation leaks this regime change between folds and yields overly optimistic test performance. A dedicated \textbf{Out-of-Time (OOT) validation framework} is mandatory.
+\end{alertbox}
+
+\subsection{The 5 Business-Relevant Actionable Insights}
+
+\begin{insightbox}{Insight 1: Base Class Imbalance \& False-Acceptance Asymmetry}
+\textbf{Empirical Finding:} The historical baseline refusal rate is 21.90\% (1:3.57 class ratio).\\
+\textbf{Business Implication:} A naive model that predicts ``Approved'' for every loan would boast a 78.10\% accuracy while failing completely to intercept bad credit risk. In credit operations, the financial cost of a False Acceptance (approving an insolvent borrower who defaults) is typically $5\times$ to $10\times$ higher than the cost of a False Refusal (turning away a creditworthy applicant). Cost-sensitive loss weighting ($\text{scale\_pos\_weight} \approx 4.01$) must be applied.
+\end{insightbox}
+
+\begin{insightbox}{Insight 2: Loan Amount \& Payment Term Discrepancy}
+\textbf{Empirical Finding:} Refused applicants applied for \textbf{83.5\% larger loans} (\$371.7K mean vs. \$202.6K approved) with repayment schedules that are \textbf{64.3\% longer} (23.2 months vs. 14.1 months).\\
+\textbf{Business Implication:} High loan exposure requests combined with extended repayment tenures represent elevated credit hazard. Rather than an outright flat rejection, lenders should utilize automated counter-offering systems that propose capped principal amounts or shorter terms.
+\end{insightbox}
+
+\begin{insightbox}{Insight 3: Down Payment Commitment as an Underwriting Buffer}
+\textbf{Empirical Finding:} Applications requiring a positive borrower equity contribution ($\text{RATE\_DOWN\_PAYMENT} > 0$) achieve refusal rates \textbf{below 11\%}, whereas zero-down-payment loans face refusal rates exceeding \textbf{26\%}.\\
+\textbf{Business Implication:} Borrower skin-in-the-game serves as a decisive risk buffer. Underwriting policies should offer lower APRs and streamlined approvals when borrowers commit to down payments $\ge 15\%$.
+\end{insightbox}
+
+\begin{insightbox}{Insight 4: Channel \& Portfolio Divergence}
+\textbf{Empirical Finding:} Walk-in cash loans originated via branch offices suffer a \textbf{36.8\% refusal rate}, whereas point-of-sale Consumer POS loans for household electronics achieve an \textbf{88.5\% approval rate}.\\
+\textbf{Business Implication:} Point-of-sale financing benefits from immediate collateralization (the purchased item) and point-of-transaction retailer validation. Cash loans carry higher moral hazard and require multi-factor verification before human routing.
+\end{insightbox}
+
+\begin{insightbox}{Insight 5: Temporal Concept Drift \& Policy Tightening}
+\textbf{Empirical Finding:} Historical refusal rates averaged 19.95\% across older application cohorts, surging to \textbf{39.37\%} in the most recent 10\% chronological window ($\text{DAYS\_DECISION} \ge -209$).\\
+\textbf{Business Implication:} Underwriting scorecards calibrated purely on pre-drift data risk severe calibration error. Continuous drift monitoring via Population Stability Index (PSI) must be installed in production to trigger automated retraining when macro regimes shift.
+\end{insightbox}
+
+% =========================================================================
+% SECTION 4: MODELING METHODOLOGY & VALIDATION
+% =========================================================================
+\section{Phase 3: Machine Learning Modeling \& Validation}
+
+\subsection{Temporal Out-of-Time (OOT) Split Architecture}
+To mirror true production deployment, the dataset was split strictly by decision date:
+\begin{itemize}
+    \item \textbf{Out-of-Time (OOT) Holdout Test Set:} Defined by $\text{DAYS\_DECISION} \ge -209$. Comprises \textbf{132,916 records} (the most recent 10.01\% of all applications). \textit{Strictly isolated; never used during feature engineering or training.}
+    \item \textbf{Development Dataset:} Defined by $\text{DAYS\_DECISION} < -209$. Comprises \textbf{1,194,543 historical records}.
+    \item \textbf{Train / Validation Split:} The development dataset was partitioned into an 80\% Train cohort (\textbf{955,634 rows}) and a 20\% Validation cohort (\textbf{238,909 rows}) using stratified sampling ($\text{random\_state}=42$).
+\end{itemize}
+
+\subsection{Feature Preprocessing Pipeline}
+\begin{itemize}
+    \item \textbf{Categorical Encoding:} High-cardinality nominal features were encoded using scikit-learn's \texttt{OrdinalEncoder(handle\_unknown='use\_encoded\_value', unknown\_value=-1)}. Missing categorical values were imputed with the explicit category \texttt{"Missing"}.
+    \item \textbf{Imputation \& Scaling for Linear Baselines:} Missing numerical values were imputed using median values computed strictly on the training partition. Continuous features were standardized to zero mean and unit variance using \texttt{StandardScaler}.
+    \item \textbf{Pipeline Serialization:} All fitted transformers were serialized to \texttt{models/pipeline.pkl} using \texttt{joblib}.
+\end{itemize}
+
+\subsection{Candidate Algorithms \& Training Setup}
+\begin{enumerate}
+    \item \textbf{Baseline: Regularized Logistic Regression:}
+    Fit with inverse regularization parameter $C=0.1$, L2 penalty, and \texttt{class\_weight='balanced'} to establish a benchmark for linear separability.
+    
+    \item \textbf{Advanced Model: Tuned LightGBM Classifier:}
+    Trained with histogram binning, depth regularization, and cost-sensitive class balancing:
+    \begin{itemize}
+        \item $\texttt{n\_estimators} = 400$, $\texttt{learning\_rate} = 0.05$
+        \item $\texttt{num\_leaves} = 63$, $\texttt{max\_depth} = 8$, $\texttt{min\_child\_samples} = 50$
+        \item $\texttt{subsample} = 0.85$, $\texttt{colsample\_bytree} = 0.85$
+        \item $\texttt{scale\_pos\_weight} = 4.01$
+        \item Early stopping evaluated on the validation set with 30-round tolerance.
+    \end{itemize}
+    
+    \item \textbf{Comparison Model: Extreme Gradient Boosting (XGBoost):}
+    Configured with $\texttt{tree\_method='hist'}$, $\texttt{max\_depth}=7$, $\texttt{learning\_rate}=0.06$, and early stopping.
+\end{enumerate}
+
+\subsection{Detailed Model Performance Comparison}
+Table~\ref{tab:model_metrics_full} presents the complete evaluation metrics across all candidate models, dataset splits, and decision thresholds.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Comprehensive Model Evaluation Metrics (from \texttt{output/model\_metrics.csv})}
+\label{tab:model_metrics_full}
+\begin{tabularx}{\textwidth}{llrrrrrr}
+\toprule
+\textbf{Model} & \textbf{Split} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Balanced Acc} \\
+\midrule
+Logistic Reg (Baseline) & Train & 0.8230 & 0.6306 & 0.4342 & 0.7135 & 0.5399 & 0.7409 \\
+Logistic Reg (Baseline) & Validation & 0.8217 & 0.6301 & 0.4329 & 0.7120 & 0.5384 & 0.7397 \\
+Logistic Reg (Baseline) & OOT Test   & 0.8313 & 0.7991 & 0.5851 & 0.8442 & 0.6912 & 0.7278 \\
+\midrule
+LightGBM (Thresh 0.50) & Validation & 0.8747 & 0.7250 & 0.6274 & 0.6538 & 0.6404 & 0.7785 \\
+LightGBM (Thresh 0.50) & OOT Test   & 0.8843 & 0.8480 & 0.7000 & 0.8204 & 0.7554 & 0.7960 \\
+\midrule
+\textbf{LightGBM (Opt 0.5238)} & \textbf{Train}      & \textbf{0.8768} & \textbf{0.7278} & \textbf{0.6619} & \textbf{0.6287} & \textbf{0.6448} & \textbf{0.7743} \\
+\textbf{LightGBM (Opt 0.5238)} & \textbf{Validation} & \textbf{0.8747} & \textbf{0.7250} & \textbf{0.6606} & \textbf{0.6261} & \textbf{0.6429} & \textbf{0.7729} \\
+\textbf{LightGBM (Opt 0.5238)} & \textbf{OOT Test}   & \textbf{0.8843} & \textbf{0.8480} & \textbf{0.7278} & \textbf{0.7791} & \textbf{0.7526} & \textbf{0.7950} \\
+\midrule
+XGBoost (Hist Binning) & Validation & 0.8917 & 0.7536 & 0.5731 & 0.7469 & 0.6486 & 0.8041 \\
+XGBoost (Hist Binning) & OOT Test   & 0.8941 & 0.8622 & 0.6455 & 0.9063 & 0.7540 & 0.7916 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Optimal Probability Threshold Selection}
+Evaluating predicted refusal probabilities on the validation Precision-Recall curve identified an optimal decision threshold of \textbf{$\tau^* = 0.5238$}, maximizing the harmonic mean of precision and recall ($F_1 = 0.6429$ on validation, increasing to \textbf{$F_1 = 0.7526$ on the OOT holdout}). 
+
+Figure~\ref{fig:model_curves} displays the ROC and Precision-Recall curves comparing the validation split against the unseen out-of-time test cohort.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.88\textwidth]{model_performance_curves.png}
+    \caption{ROC and Precision-Recall Curves on Validation vs. Out-of-Time Holdout Cohorts.}
+    \label{fig:model_curves}
+\end{figure}
+
+% =========================================================================
+% SECTION 5: FEATURE IMPORTANCE & EXPLAINABILITY
+% =========================================================================
+\section{Phase 4: Feature Importance \& Interpretability}
+
+\subsection{Feature Importance Ranking}
+Figure~\ref{fig:feat_imp} depicts the top 20 risk features ranked by total relative gain importance from the final LightGBM model.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{feature_importance.png}
+    \caption{Top 20 Features Ranked by Relative Gain Importance (\%) from LightGBM.}
+    \label{fig:feat_imp}
+\end{figure}
+
+Table~\ref{tab:top_features} presents the detailed importance metrics and splitting frequency for the primary risk drivers.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Top 15 Most Predictive Features in the Refusal Model (from \texttt{output/feature\_importance.csv})}
+\label{tab:top_features}
+\begin{tabularx}{\textwidth}{clrrX}
+\toprule
+\textbf{Rank} & \textbf{Feature Name} & \textbf{Gain Imp (\%)} & \textbf{Split Count} & \textbf{Core Underwriting Signal} \\
+\midrule
+1  & \texttt{NAME\_CLIENT\_TYPE} & 15.92\% & 70  & Borrower repayment history with NeoStats (Repeater vs. First-time). \\
+2  & \texttt{PRODUCT\_COMBINATION} & 13.47\% & 78  & Specific credit package, interest pricing tier, and merchant partner. \\
+3  & \texttt{NAME\_GOODS\_CATEGORY} & 12.75\% & 72  & Financed asset type (consumer electronics vs. uncollateralized cash). \\
+4  & \texttt{annuity\_credit\_ratio} & 12.29\% & 85  & Monthly debt service burden per dollar borrowed. \\
+5  & \texttt{DAYS\_DECISION} & 10.45\% & 364 & Application timing recency; captures macro underwriting regime shifts. \\
+6  & \texttt{CNT\_PAYMENT} & 9.59\% & 85  & Scheduled repayment horizon in months. \\
+7  & \texttt{NAME\_PRODUCT\_TYPE} & 5.36\% & 40  & Origination mode (Walk-in vs. Pre-approved X-Sell). \\
+8  & \texttt{credit\_application\_ratio} & 2.87\% & 104 & Discrepancy between requested loan and underwriter approved amount. \\
+9  & \texttt{credit\_to\_goods\_ratio} & 2.87\% & 67  & Loan-to-Value (LTV) relative to merchant item purchase price. \\
+10 & \texttt{FLAG\_LAST\_APPL\_PER\_CONTRACT} & 2.77\% & 30  & In-session application contract attempt indicators. \\
+11 & \texttt{AMT\_ANNUITY} & 1.66\% & 50  & Absolute monthly payment commitment (\$ amount). \\
+12 & \texttt{NAME\_CASH\_LOAN\_PURPOSE} & 1.47\% & 25  & Declared borrowing purpose (debt consolidation, repairs, cash). \\
+13 & \texttt{EXT\_SOURCE\_3} & 1.29\% & 95  & External credit bureau rating 3. \\
+14 & \texttt{down\_payment\_rate\_calc} & 1.12\% & 47  & Calculated borrower equity down payment percentage. \\
+15 & \texttt{AMT\_CREDIT} & 0.97\% & 66  & Total principal credit exposure (\$ amount). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Interpretation of Core Risk Mechanisms}
+\begin{itemize}
+    \item \textbf{Client Relationship (\texttt{NAME\_CLIENT\_TYPE}, 15.92\%):} Past repayment behavior with NeoStats dominates underwriting risk. Applicants with successfully completed prior loans obtain rapid approvals; first-time walk-in applicants experience substantially higher scrutiny.
+    \item \textbf{Product Structure (\texttt{PRODUCT\_COMBINATION} \& \texttt{NAME\_GOODS\_CATEGORY}, 26.22\% combined):} Specific POS credit products for mobile devices and appliances are associated with high approval rates, whereas unsecured cash street loans carry systemic refusal rates.
+    \item \textbf{Payment Velocity (\texttt{annuity\_credit\_ratio} \& \texttt{CNT\_PAYMENT}, 21.88\% combined):} Longer tenures combined with low annuity-to-credit ratios signify prolonged default exposure, triggering rule-based underwriting cutoffs.
+\end{itemize}
+
+% =========================================================================
+% SECTION 6: PRODUCTION ROADMAP & GOVERNANCE
+% =========================================================================
+\section{Production Deployment Roadmap \& Governance Blueprint}
+
+\subsection{3-Tier Automated Underwriting Triage Funnel}
+Deploying the predictive engine into live origination systems should follow a tiered triage architecture:
+\begin{enumerate}
+    \item \textbf{Tier 1: Straight-Through Automated Approval ($\hat{p} < 0.15$):}
+    Applications possessing very low refusal probabilities ($\approx 40\%$ of volume) bypass manual review and receive instant automated approval, drastically reducing turnaround time.
+    
+    \item \textbf{Tier 2: Automated Pre-Emptive Refusal / Counter-Offer ($\hat{p} > 0.80$):}
+    Applications exceeding an 80\% refusal probability are routed to an automated counter-offer engine (e.g., offering lower credit caps or requiring 20\% down payment). If counter-offer terms are declined, an automated adverse action notice is issued, freeing up underwriter capacity.
+    
+    \item \textbf{Tier 3: Prioritized Manual Adjudication ($0.15 \le \hat{p} \le 0.80$):}
+    Borderline applications are routed to human underwriters with model-generated SHAP feature explanations highlighting the specific risk drivers.
+\end{enumerate}
+
+\subsection{Continuous Drift Monitoring (Population Stability Index)}
+Given the observed empirical drift during the evaluation period, production infrastructure must compute weekly Population Stability Index (PSI) metrics across input features:
+\begin{equation}
+\text{PSI} = \sum_{k=1}^{K} \left( P_k - B_k \right) \times \ln\left(\frac{P_k}{B_k}\right)
+\end{equation}
+Where $B_k$ represents the baseline training distribution and $P_k$ represents the live scoring distribution across bin $k$.
+\begin{itemize}
+    \item $\text{PSI} < 0.10$: Stable; no action required.
+    \item $0.10 \le \text{PSI} < 0.25$: Moderate drift; log warning and evaluate threshold sensitivity.
+    \item $\text{PSI} \ge 0.25$: Severe drift; trigger automated model retraining pipeline.
+\end{itemize}
+
+\subsection{Regulatory Compliance \& Adverse Action Reason Codes}
+Under the Equal Credit Opportunity Act (ECOA) and the Fair Credit Reporting Act (FCRA), lenders must provide specific Adverse Action Reason Codes when credit is refused. 
+By generating local TreeSHAP attribution values for every scored application:
+\begin{equation}
+\hat{f}(x) = \phi_0 + \sum_{j=1}^{M} \phi_j(x)
+\end{equation}
+The origination API automatically extracts the top 4 positive contributors to refusal probability ($\phi_j > 0$) to populate legally compliant, human-readable adverse action notices (e.g., \textit{``Requested credit amount excessive relative to income,''} \textit{``Insufficient external bureau credit score''}).
+
+% =========================================================================
+% SECTION 7: TECHNICAL APPENDIX & REPRODUCIBILITY
+% =========================================================================
+\section{Technical Appendix \& Reproduction Guide}
+
+\subsection{Repository Artifact Inventory}
+All pipeline deliverables have been generated and validated in the workspace:
+\begin{itemize}
+    \item \textbf{Jupyter Notebooks:}
+    \begin{itemize}
+        \item \texttt{notebooks/01\_data\_preparation.ipynb}: Phase 1 data cleaning and feature engineering.
+        \item \texttt{notebooks/02\_eda.ipynb}: Phase 2 exploratory data analysis and charts.
+        \item \texttt{notebooks/03\_modelling\_validation.ipynb}: Phase 3 training, tuning, and OOT evaluation.
+    \end{itemize}
+    \item \textbf{Serialized Production Models:}
+    \begin{itemize}
+        \item \texttt{models/model.pkl}: Final LightGBM model bundle with optimal decision threshold.
+        \item \texttt{models/pipeline.pkl}: Fitted ordinal encoders, median imputers, and scalers.
+    \end{itemize}
+    \item \textbf{Data Deliverables:}
+    \begin{itemize}
+        \item \texttt{data/processed/clean\_data.parquet}: Cleaned dataset (1,327,459 rows $\times$ 59 columns).
+        \item \texttt{data/processed/clean\_data.csv}: Complete cleaned CSV deliverable (590.8 MB).
+        \item \texttt{output/predictions.csv}: Out-of-time test predictions (132,916 scored loans).
+        \item \texttt{output/feature\_importance.csv}: Complete feature ranking table.
+        \item \texttt{output/model\_metrics.csv}: Complete multi-model validation metrics table.
+    \end{itemize}
+    \item \textbf{Documentation \& Presentations:}
+    \begin{itemize}
+        \item \texttt{README.md}: Comprehensive project overview and architecture documentation.
+        \item \texttt{feature\_engineering.md}: Detailed mathematical formulations and rationale.
+        \item \texttt{reports/presentation.pdf}: Executive presentation slide deck (ReportLab).
+    \end{itemize}
+\end{itemize}
+
+\subsection{Pipeline Execution Commands}
+To reproduce the full pipeline from terminal:
+\begin{verbatim}
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Run EDA engine & generate charts
+python src/eda_engine.py
+
+# 3. Run model training, tuning & OOT evaluation
+python src/modeling_engine.py
+
+# 4. Generate executive slide deck
+python src/presentation_generator.py
+
+# 5. Build and execute Jupyter notebooks
+python src/notebook_builder.py
+\end{verbatim}
+
+\subsection{Inference Snippet for Live Batch Scoring}
+\begin{verbatim}
+import joblib
+import polars as pl
+import pandas as pd
+
+# Load pipeline and model bundle
+pipeline = joblib.load("models/pipeline.pkl")
+bundle = joblib.load("models/model.pkl")
+
+model = bundle["model"]
+threshold = bundle["optimal_threshold"]
+feature_cols = bundle["feature_cols"]
+
+# Score new applications
+df_new = pl.read_parquet("path_to_new_batch.parquet").to_pandas()
+for c in pipeline["cat_cols"]:
+    df_new[c] = df_new[c].fillna("Missing").astype(str)
+df_new[pipeline["cat_cols"]] = pipeline["encoder"].transform(df_new[pipeline["cat_cols"]])
+
+probabilities = model.predict_proba(df_new[feature_cols])[:, 1]
+decisions = (probabilities >= threshold).astype(int)
+print(f"Generated predictions for {len(decisions):,} records.")
+\end{verbatim}
+
+\vfill
+\noindent\rule{\textwidth}{0.4pt}
+\begin{center}
+    \small\textsf{\textcolor{neutraldark}{End of Technical Report --- NeoStats Financial Services Underwriting AI System}}
+\end{center}
+
+\end{document}

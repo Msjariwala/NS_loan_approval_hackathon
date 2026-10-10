@@ -1,0 +1,11 @@
+Model,Split,ROC-AUC,PR-AUC,Precision,Recall,F1-Score,Balanced_Accuracy,Log_Loss,Threshold
+Logistic Regression (Baseline),Train,0.823,0.6306,0.4342,0.7135,0.5399,0.7409,0.5,0.5
+Logistic Regression (Baseline),Validation,0.8217,0.6301,0.4329,0.712,0.5384,0.7397,0.5009,0.5
+Logistic Regression (Baseline),OOT Test,0.8313,0.7991,0.5851,0.8442,0.6912,0.7278,0.5447,0.5
+"LightGBM (Tuned, Def Thresh 0.5)",Validation,0.8747,0.725,0.6274,0.6538,0.6404,0.7785,0.4069,0.5
+"LightGBM (Tuned, Def Thresh 0.5)",OOT Test,0.8843,0.848,0.7,0.8204,0.7554,0.796,0.4965,0.5
+LightGBM (Final Optimal),Train,0.8768,0.7278,0.6619,0.6287,0.6448,0.7743,0.4058,0.5238
+LightGBM (Final Optimal),Validation,0.8747,0.725,0.6606,0.6261,0.6429,0.7729,0.4069,0.5238
+LightGBM (Final Optimal),OOT Test,0.8843,0.848,0.7278,0.7791,0.7526,0.795,0.4965,0.5238
+XGBoost (Hist),Validation,0.8917,0.7536,0.5731,0.7469,0.6486,0.8041,0.3976,0.5238
+XGBoost (Hist),OOT Test,0.8941,0.8622,0.6455,0.9063,0.754,0.7916,0.5014,0.5238

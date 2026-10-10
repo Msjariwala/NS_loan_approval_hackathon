@@ -1,0 +1,33 @@
+\contentsline {section}{\numberline {1}Executive Summary \& Strategic Context}{2}{}%
+\contentsline {subsection}{\numberline {1.1}Business Context and Financial Dilemma}{2}{}%
+\contentsline {subsection}{\numberline {1.2}Executive Benchmark Results}{2}{}%
+\contentsline {section}{\numberline {2}Phase 1: Data Preparation \& Engineering Pipeline}{2}{}%
+\contentsline {subsection}{\numberline {2.1}Source Datasets and Scalable Ingestion}{2}{}%
+\contentsline {subsection}{\numberline {2.2}Target Variable Construction and Leakage Elimination}{3}{}%
+\contentsline {subsection}{\numberline {2.3}Left-Join Dynamics and Etiology of Unmatched Clients}{3}{}%
+\contentsline {subsection}{\numberline {2.4}Mathematical Formulations of Engineered Features}{3}{}%
+\contentsline {subsection}{\numberline {2.5}Treatment of the 365,243 Pensioner Anomaly}{3}{}%
+\contentsline {section}{\numberline {3}Phase 2: Exploratory Data Analysis \& Empirical Profiling}{5}{}%
+\contentsline {subsection}{\numberline {3.1}Target Class Distribution \& Baseline Imbalance}{5}{}%
+\contentsline {subsection}{\numberline {3.2}Numerical Risk Drivers \& Statistical Profiles}{5}{}%
+\contentsline {subsection}{\numberline {3.3}Categorical Segment Analysis}{6}{}%
+\contentsline {subsection}{\numberline {3.4}Correlation Analysis}{6}{}%
+\contentsline {subsection}{\numberline {3.5}Chronological Trend Analysis \& Macroeconomic Concept Drift}{8}{}%
+\contentsline {subsection}{\numberline {3.6}The 5 Business-Relevant Actionable Insights}{9}{}%
+\contentsline {section}{\numberline {4}Phase 3: Machine Learning Modeling \& Validation}{10}{}%
+\contentsline {subsection}{\numberline {4.1}Temporal Out-of-Time (OOT) Split Architecture}{10}{}%
+\contentsline {subsection}{\numberline {4.2}Feature Preprocessing Pipeline}{10}{}%
+\contentsline {subsection}{\numberline {4.3}Candidate Algorithms \& Training Setup}{10}{}%
+\contentsline {subsection}{\numberline {4.4}Detailed Model Performance Comparison}{11}{}%
+\contentsline {subsection}{\numberline {4.5}Optimal Probability Threshold Selection}{11}{}%
+\contentsline {section}{\numberline {5}Phase 4: Feature Importance \& Interpretability}{12}{}%
+\contentsline {subsection}{\numberline {5.1}Feature Importance Ranking}{12}{}%
+\contentsline {subsection}{\numberline {5.2}Interpretation of Core Risk Mechanisms}{12}{}%
+\contentsline {section}{\numberline {6}Production Deployment Roadmap \& Governance Blueprint}{14}{}%
+\contentsline {subsection}{\numberline {6.1}3-Tier Automated Underwriting Triage Funnel}{14}{}%
+\contentsline {subsection}{\numberline {6.2}Continuous Drift Monitoring (Population Stability Index)}{14}{}%
+\contentsline {subsection}{\numberline {6.3}Regulatory Compliance \& Adverse Action Reason Codes}{14}{}%
+\contentsline {section}{\numberline {7}Technical Appendix \& Reproduction Guide}{15}{}%
+\contentsline {subsection}{\numberline {7.1}Repository Artifact Inventory}{15}{}%
+\contentsline {subsection}{\numberline {7.2}Pipeline Execution Commands}{15}{}%
+\contentsline {subsection}{\numberline {7.3}Inference Snippet for Live Batch Scoring}{16}{}%
