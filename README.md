@@ -1,4 +1,4 @@
-# NeoStats Loan Refusal Prediction Engine
+# Loan Refusal Prediction Engine
 *Production-Grade Machine Learning Pipeline for Pre-emptive Credit Risk Mitigation & Underwriting Decisioning*
 
 ---
